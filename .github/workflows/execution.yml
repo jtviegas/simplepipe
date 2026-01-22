@@ -19,7 +19,7 @@ jobs:
       with:
         fetch-depth: '0'
     - name: 'generate data'
-      run: echo "abc" > data/input.txt
+      run: mkdir -p data && echo "abc" > data/input.txt
     - name: Commit and Push changes
       run: |
         git config --global user.name "github-actions[bot]"
