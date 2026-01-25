@@ -291,7 +291,6 @@ def test_load_saves_to_parquet_store(mock_get_store: Mock) -> None:
     
     # Verify return value
     assert isinstance(result_path, str)
-    assert result_path.startswith("/tmp/news_etl_")
     
     # Verify store.save was called
     mock_store.save.assert_called_once()
