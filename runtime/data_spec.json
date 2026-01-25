@@ -1,0 +1,71 @@
+{
+  "sentiment": {
+      "expectation_suite_name": "column_types_and_nulls",
+      "expectations": [
+        {
+          "expectation_type": "expect_column_values_to_be_of_type",
+          "kwargs": {
+            "column": "timestamp",
+            "type_": "int64"
+          },
+          "meta": {}
+        },
+        {
+          "expectation_type": "expect_column_values_to_not_be_null",
+          "kwargs": {
+            "column": "timestamp",
+            "mostly": 1.0
+          },
+          "meta": {}
+        },
+        {
+          "expectation_type": "expect_column_values_to_be_of_type",
+          "kwargs": {
+            "column": "description",
+            "type_": "str"
+          },
+          "meta": {}
+        },
+        {
+          "expectation_type": "expect_column_values_to_not_be_null",
+          "kwargs": {
+            "column": "description",
+            "mostly": 1.0
+          },
+          "meta": {}
+        },
+        {
+          "expectation_type": "expect_column_values_to_be_of_type",
+          "kwargs": {
+            "column": "title",
+            "type_": "str"
+          },
+          "meta": {}
+        },
+        {
+          "expectation_type": "expect_column_values_to_not_be_null",
+          "kwargs": {
+            "column": "title",
+            "mostly": 1.0
+          },
+          "meta": {}
+        },
+        {
+          "expectation_type": "expect_column_values_to_be_of_type",
+          "kwargs": {
+            "column": "score",
+            "type_": "float64"
+          },
+          "meta": {}
+        },
+        {
+          "expectation_type": "expect_column_values_to_not_be_null",
+          "kwargs": {
+            "column": "score",
+            "mostly": 1.0
+          },
+          "meta": {}
+        }
+      ]
+    }
+}

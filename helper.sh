@@ -100,7 +100,7 @@ install_qa_libs(){
   _pwd=`pwd`
   cd "$this_folder"
 
-  pip install bandit==1.8.3 safety==3.5.1 "typer<0.17.0"
+  uv sync --group qa
   local result="$?"
   if [ ! "$result" -eq "0" ] ; then err "[install_qa_libs] could not install dependencies"; fi
 
@@ -115,7 +115,7 @@ uninstall_qa_libs(){
   _pwd=`pwd`
   cd "$this_folder"
 
-  pip uninstall -y bandit safety typer
+  uv sync --group dev
   local result="$?"
   if [ ! "$result" -eq "0" ] ; then err "[uninstall_qa_libs] could not install dependencies"; fi
 
@@ -130,7 +130,7 @@ reqs(){
   _pwd=`pwd`
   cd "$this_folder"
 
-  uv sync
+  uv sync --group dev
   local result="$?"
   if [ ! "$result" -eq "0" ] ; then err "[reqs] could not install dependencies"; fi
 
@@ -223,6 +223,70 @@ publish(){
 
   cd "$_pwd"
   local msg="[publish|out] => ${result}"
+  [[ ! "$result" -eq "0" ]] && info "$msg" && exit 1
+  info "$msg"
+}
+
+sca_check_safety(){
+  info "[sca_check_safety|in] (${1:0:3})"
+  _pwd=`pwd`
+
+  [ -z $1 ] && err "[sca_check_safety] missing argument SAFETY_KEY" && exit 1
+  local SAFETY_KEY="$1"
+
+  cd "$this_folder"
+
+  uv run safety --key "$SAFETY_KEY" scan
+  local result="$?"
+  if [ ! "$result" -eq "0" ] ; then err "[sca_check_safety] code check had issues"; fi
+
+  cd "$_pwd"
+
+  local msg="[sca_check_safety|out] => ${result}"
+  [[ ! "$result" -eq "0" ]] && info "$msg" && exit 1
+  info "$msg"
+}
+
+sast_check_bandit(){
+  info "[sast_check_bandit|in] ($1)"
+  _pwd=`pwd`
+
+  [ -z $1 ] && err "[sast_check_bandit] missing argument SRC_DIR" && exit 1
+  local SRC_DIR="$1"
+
+  cd "$this_folder"
+
+  uv run bandit -r $SRC_DIR
+  local result="$?"
+  if [ ! "$result" -eq "0" ] ; then err "[sast_check_bandit] code check had issues"; fi
+
+  cd "$_pwd"
+
+  local msg="[sast_check_bandit|out] => ${result}"
+  [[ ! "$result" -eq "0" ]] && info "$msg" && exit 1
+  info "$msg"
+}
+
+
+execution_setup(){
+  info "[execution_setup|in]"
+  _pwd=`pwd`
+
+  cd "$this_folder"
+  
+  uv venv .venv --python 3.12
+  source .venv/bin/activate
+  uv pip install tgedr-simplepipe
+  run --module tgedr.simplepipe.etl.news_etl --classname NewsEtl --callable run --classparams "{\"configuration\": {\"tickers\": \"AAPL\", \"input_path\": \"/tmp/input\", \"output_path\": \"/tmp/output\"}}"
+
+
+  uv run ruff check
+  local result="$?"
+  if [ ! "$result" -eq "0" ] ; then err "[execution_setup] ruff linter check had issues"; fi
+
+  cd "$_pwd"
+
+  local msg="[execution_setup|out] => ${result}"
   [[ ! "$result" -eq "0" ]] && info "$msg" && exit 1
   info "$msg"
 }

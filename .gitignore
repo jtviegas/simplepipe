@@ -181,3 +181,5 @@ cython_debug/
 tests-results.xml
 CHANGELOG
 .vscode
+local_test_notebook.ipynb
+unit-tests-results.xml

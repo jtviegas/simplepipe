@@ -9,21 +9,39 @@ on:
           default: 'whenever wanted'
 
 jobs:
-  build:
+  execute_pipeline:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-
     steps:
     - uses: actions/checkout@v4
       with:
         fetch-depth: '0'
-    - name: 'generate data'
-      run: mkdir -p data && echo "abc" > data/input.txt
+    - name: 'install uv'
+      run: curl -LsSf https://astral.sh/uv/install.sh | sh
+    - name: 'setup python env'
+      run: |
+        uv venv .venv --python 3.12
+        source .venv/bin/activate
+    - name: 'pipeline task 1: get news'
+      id: get_news
+      run: | 
+        result=$(run --module tgedr.simplepipe.etl.news_etl \
+          --classname NewsEtl \
+          --callable run \
+          --classparams "{\"configuration\": {\"tickers\": \"NVDA,ARM\"}}")
+        echo "result=$result" >> $GITHUB_OUTPUT
+    - name: 'pipeline task 2: apply sentiment analysis'
+      id: apply_sentiment_analysis
+      run: | 
+        run --module tgedr.simplepipe.etl.sentiment_etl \
+          --classname SentimentEtl \
+          --callable run \
+          --classparams "{\"configuration\": {\"new_data_url\": \"${{ steps.get_news.outputs.result }}\", \"data_url\": \"./runtime/data/news_sentiment\", \"data_spec_url\": \"./runtime/data_spec.json\"}}"
     - name: Commit and Push changes
       run: |
         git config --global user.name "github-actions[bot]"
         git config --global user.email "github-actions[bot]@users.noreply.github.com"
-        git add data/input.txt
+        git add ./runtime/data/news_sentiment
         git commit -m "auto: update output data" || exit 0
         git push
