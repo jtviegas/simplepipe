@@ -102,8 +102,8 @@ def test_transform_applies_sentiment_analysis(mock_pipeline: Mock, sample_input_
     # Verify pipeline was created with correct model
     mock_pipeline.assert_called_once_with(
         "sentiment-analysis",
-        model="cross-encoder/ms-marco-TinyBERT-L-2-v2",
-        tokenizer="cross-encoder/ms-marco-TinyBERT-L-2-v2"
+        model="distilbert-base-uncased-finetuned-sst-2-english",
+        tokenizer="distilbert-base-uncased-finetuned-sst-2-english"
     )
     
     # Verify classifier was called with descriptions
@@ -342,7 +342,7 @@ def test_sentiment_etl_uses_correct_model_id() -> None:
     """Test that SentimentEtl uses the correct transformer model."""
     etl = SentimentEtl()
     # Access private class attribute through name mangling
-    assert etl._SentimentEtl__MODEL_ID == "cross-encoder/ms-marco-TinyBERT-L-2-v2"
+    assert etl._SentimentEtl__MODEL_ID == "distilbert-base-uncased-finetuned-sst-2-english"
 
 
 # Validation tests
