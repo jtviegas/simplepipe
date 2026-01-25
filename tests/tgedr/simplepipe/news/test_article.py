@@ -34,6 +34,53 @@ def test_article_id_different_timestamp(valid_article: Article) -> None:
     assert article2.id != valid_article.id
 
 
+def test_article_id_is_deterministic() -> None:
+    """Test Article.id is deterministic and produces same ID for same ticker and timestamp."""
+    # Create multiple instances with same ticker and timestamp
+    article1 = Article(
+        title="Title 1",
+        description="Description 1",
+        url="https://example1.com",
+        timestamp=1701388800,
+        source="Source 1",
+        ticker="AAPL",
+    )
+    article2 = Article(
+        title="Title 2",
+        description="Description 2",
+        url="https://example2.com",
+        timestamp=1701388800,
+        source="Source 2",
+        ticker="AAPL",
+    )
+    article3 = Article(
+        title="Title 3",
+        description="Description 3",
+        url="https://example3.com",
+        timestamp=1701388800,
+        source="Source 3",
+        ticker="AAPL",
+    )
+    
+    # All should have the same ID
+    assert article1.id == article2.id
+    assert article2.id == article3.id
+    assert article1.id == article3.id
+    
+    # Create article with different ticker
+    article4 = Article(
+        title="Title 4",
+        description="Description 4",
+        url="https://example4.com",
+        timestamp=1701388800,
+        source="Source 4",
+        ticker="GOOGL",
+    )
+    
+    # Different ticker should produce different ID
+    assert article4.id != article1.id
+
+
 def test_article_to_pd_df_row(valid_article: Article) -> None:
     """Test converting Article to pandas DataFrame row dictionary."""
     row = valid_article.to_pd_df_row()

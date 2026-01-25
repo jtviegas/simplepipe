@@ -5,6 +5,7 @@ This module defines data structures for representing news articles.
 
 from dataclasses import dataclass
 from datetime import datetime, UTC
+import hashlib
 
 
 @dataclass(frozen=True)
@@ -31,17 +32,21 @@ class Article:
 
     @property
     def id(self) -> int:
-        """Generate a unique identifier from ticker and timestamp.
+        """Generate a deterministic unique identifier from ticker and timestamp.
 
-        Combines the hash of the ticker symbol with the timestamp to create
-        a unique integer identifier for this news article. Uses Python's
-        built-in hash on a tuple to ensure consistent and collision-resistant IDs.
+        Combines the ticker symbol with the timestamp using SHA-256 hashing to create
+        a deterministic integer identifier for this news article. The same ticker and
+        timestamp will always produce the same ID across different Python sessions.
 
         Returns:
-            int: Unique identifier as integer
+            int: Deterministic unique identifier as integer
 
         """
-        return hash((self.ticker, self.timestamp))
+        # Create deterministic hash using SHA-256
+        hash_input = f"{self.ticker}:{self.timestamp}".encode()
+        hash_digest = hashlib.sha256(hash_input).hexdigest()
+        # Convert first 16 characters of hex to integer (64 bits)
+        return int(hash_digest[:16], 16)
 
     def to_pd_df_row(self) -> dict[str, object]:
         """Convert Article instance to a dictionary suitable for pandas DataFrame row.
