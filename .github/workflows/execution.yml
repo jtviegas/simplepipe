@@ -27,10 +27,11 @@ jobs:
     - name: 'pipeline task 1: get news'
       id: get_news
       run: | 
+        set -x
         result=$(.venv/bin/run --module tgedr.simplepipe.etl.news_etl \
           --classname NewsEtl \
           --callable run \
-          --classparams "{\"configuration\": {\"tickers\": \"NVDA,ARM\"}}")
+          --classparams "{\"configuration\": {\"tickers\": \"NVDA,ARM\"}}" 2>&1 | tee /dev/tty)
         echo "got result: $result"
         echo "result=$result" >> $GITHUB_OUTPUT
       env:
