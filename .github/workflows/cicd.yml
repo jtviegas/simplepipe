@@ -21,7 +21,8 @@ jobs:
         python-version: '3.12'
     - name: 'install uv'
       run: curl -LsSf https://astral.sh/uv/install.sh | sh
-    
+    - name: install requirements
+      run: ./helper.sh reqs
     - name: 'install qa requirements'
       run: ./helper.sh install_qa_libs
     - name: "run SAST test (bandit)"
@@ -32,8 +33,6 @@ jobs:
         SAFETY_KEY: ${{ secrets.SAFETY_KEY }} 
     - name: 'uninstall qa requirements'
       run: ./helper.sh uninstall_qa_libs
-    - name: install requirements
-      run: ./helper.sh reqs
     - name: check code linting
       run: ./helper.sh linter_check  
     - name: run unit tests
