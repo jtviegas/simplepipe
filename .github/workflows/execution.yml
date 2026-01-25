@@ -22,13 +22,12 @@ jobs:
     - name: 'setup python env'
       run: |
         uv venv .venv --python 3.12
-        source .venv/bin/activate
     - name: install library
-      run: uv pip install tgedr-simplepipe
+      run: uv pip install --python .venv/bin/python tgedr-simplepipe
     - name: 'pipeline task 1: get news'
       id: get_news
       run: | 
-        result=$(uv run run --module tgedr.simplepipe.etl.news_etl \
+        result=$(.venv/bin/run --module tgedr.simplepipe.etl.news_etl \
           --classname NewsEtl \
           --callable run \
           --classparams "{\"configuration\": {\"tickers\": \"NVDA,ARM\"}}")
@@ -39,7 +38,7 @@ jobs:
     - name: 'pipeline task 2: apply sentiment analysis'
       id: apply_sentiment_analysis
       run: | 
-        uv run run --module tgedr.simplepipe.etl.sentiment_etl \
+        .venv/bin/run --module tgedr.simplepipe.etl.sentiment_etl \
           --classname SentimentEtl \
           --callable run \
           --classparams "{\"configuration\": {\"new_data_url\": \"${{ steps.get_news.outputs.result }}\", \"data_url\": \"./runtime/data/news_sentiment\", \"data_spec_url\": \"./runtime/data_spec.json\"}}"
