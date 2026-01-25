@@ -94,4 +94,7 @@ def entrypoint(explicit_args: Sequence[str] | None = None) -> Any:
         result: Any = call(**params)
     else:
         result: Any = call()
+    # Print result to stdout for shell capture
+    if result is not None:
+        print(result)  # noqa: T201
     return result
