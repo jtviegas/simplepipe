@@ -27,13 +27,14 @@ jobs:
     - name: 'pipeline task 1: get news'
       id: get_news
       run: | 
-        set -x
-        result=$(.venv/bin/run --module tgedr.simplepipe.etl.news_etl \
+        .venv/bin/run --module tgedr.simplepipe.etl.news_etl \
           --classname NewsEtl \
           --callable run \
-          --classparams "{\"configuration\": {\"tickers\": \"NVDA,ARM\"}}" 2>&1 | tee /dev/tty)
+          --classparams "{\"configuration\": {\"tickers\": \"NVDA,ARM\"}}" | tee output.txt
+        result=$(cat output.txt)
         echo "got result: $result"
         echo "result=$result" >> $GITHUB_OUTPUT
+        rm -f output.txt
       env:
         FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
     - name: 'pipeline task 2: apply sentiment analysis'
