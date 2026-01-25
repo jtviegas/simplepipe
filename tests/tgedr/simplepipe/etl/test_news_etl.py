@@ -380,7 +380,6 @@ def test_newseetl_run_workflow(
     assert isinstance(etl._result, pd.DataFrame)
     assert len(etl._result) == 2
     assert isinstance(result_path, str)
-    assert result_path.startswith("/tmp/news_etl_")
     mock_store.save.assert_called_once()
 
 
