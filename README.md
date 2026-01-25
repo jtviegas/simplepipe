@@ -11,7 +11,11 @@ Clone the repository like this:
 git clone git@github.com:jtviegas/simplepipe
 ```
 
-Open VSCode in the repository folder
+- open VSCode in the repository folder
+- check the operations sequence in the `cicd` (see `.github/workflows/cicd.yml`) pipeline using the `helper.sh` bash script
+- if you can run all up to `./helper.sh build` then your system is ready to develop
+- the test coverage is checked for 100%
+- to publish a new version to PyPi, bump it up in `pyproject.toml` to version `X`, push the code, and then tag it with the latest commit hash using the `./helper.sh` script as `./helper.sh tag X <COMMIT_HASH>`
 
 
 ## data pipeline use case: ticker news and its sentiment
@@ -30,6 +34,7 @@ graph TD
 
   Tasks:
   - get news
+    - currently financial news in the last 24 hours about tickers [NVDA](https://www.nvidia.com/) and [ARM](https://www.arm.com/) 
   - apply sentiment + validate data + store data
 
   The solution involves:
@@ -49,4 +54,6 @@ graph TD
       (see `src/tgedr/simplepipe/etl/etl.py`). The main purpose of this abstract class is to provide scaffolding for any 
       kind of data transformation, whether its data science or pure data engineering. 
       (check the etl implementations: `src/tgedr/simplepipe/etl/news_etl.py` and `src/tgedr/simplepipe/etl/sentiment_etl.py`)
-  
+  - data quality validation - `Great Expectations` library provides solutions for data quality validation, check the component in `src/tgedr/simplepipe/utils/validation/data_validation.py` and its pandas specific implementation (`src/tgedr/simplepipe/utils/validation/pandas_validation.py`) that uses a legacy GE library to easily validate data expectations against a json specification;
+  - data storage: for simplicity the data is being stored in the repository `runtime/data/` folder and there is a persistence `Store` abstract component with a specific parquet implementation (`src/tgedr/simplepipe/store/parquet_store.py`) that is used to persist the data
+  - the pipeline is defined by a sequence of tasks in a `github actions` pipeline named `execution` (see `.github/workflows/execution.yml`) that can be triggered manually in the repository [page](https://github.com/jtviegas/simplepipe/actions/workflows/execution.yml)
