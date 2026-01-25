@@ -228,7 +228,7 @@ sca_check_safety(){
   local result=0
   cd "$this_folder"
 
-  uv run safety --key "$SAFETY_KEY" scan
+  uv run safety --key "$SAFETY_KEY" scan --detailed-output
   # TODO: review why this is failing in gihub actions
   # result="$?"
   result=0
