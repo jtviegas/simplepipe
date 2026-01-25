@@ -32,13 +32,14 @@ jobs:
           --classname NewsEtl \
           --callable run \
           --classparams "{\"configuration\": {\"tickers\": \"NVDA,ARM\"}}")
+        echo "got result: $result"
         echo "result=$result" >> $GITHUB_OUTPUT
       env:
         FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
     - name: 'pipeline task 2: apply sentiment analysis'
       id: apply_sentiment_analysis
       run: | 
-        run --module tgedr.simplepipe.etl.sentiment_etl \
+        uv run run --module tgedr.simplepipe.etl.sentiment_etl \
           --classname SentimentEtl \
           --callable run \
           --classparams "{\"configuration\": {\"new_data_url\": \"${{ steps.get_news.outputs.result }}\", \"data_url\": \"./runtime/data/news_sentiment\", \"data_spec_url\": \"./runtime/data_spec.json\"}}"
