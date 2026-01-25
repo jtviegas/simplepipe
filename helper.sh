@@ -77,15 +77,6 @@ else
   . "$this_folder/$FILE_SECRETS"
 fi
 
-# ---------- include bashutils ----------
-# --- refresh file if older than 1 day
-bashutils="$this_folder/$INCLUDE_FILE"
-[ $(file_age_days "$bashutils") -gt 1 ] && \
-  curl -sf https://raw.githubusercontent.com/jtviegas/bashutils/master/.bashutils -o "${bashutils}.tmp" && \
-  mv "${bashutils}.tmp" "$bashutils"
-# --- source it
-. $bashutils
-
 # <=== HEADER SECTION END  <===
 
 
@@ -234,12 +225,12 @@ sca_check_safety(){
   [ -z $1 ] && err "[sca_check_safety] missing argument SAFETY_KEY" && exit 1
   local SAFETY_KEY="$1"
 
+  local result=0
   cd "$this_folder"
 
   uv run safety --key "$SAFETY_KEY" scan
-  local result="$?"
-  if [ ! "$result" -eq "0" ] ; then err "[sca_check_safety] code check had issues"; fi
-
+  result="$?"
+  [ ! "$result" -eq "0" ] && err "[sca_check_safety] code check had issues"
   cd "$_pwd"
 
   local msg="[sca_check_safety|out] => ${result}"
@@ -267,26 +258,19 @@ sast_check_bandit(){
   info "$msg"
 }
 
-
-execution_setup(){
-  info "[execution_setup|in]"
+lint_check_ruff(){
+  info "[lint_check_ruff|in]"
   _pwd=`pwd`
 
   cd "$this_folder"
-  
-  uv venv .venv --python 3.12
-  source .venv/bin/activate
-  uv pip install tgedr-simplepipe
-  run --module tgedr.simplepipe.etl.news_etl --classname NewsEtl --callable run --classparams "{\"configuration\": {\"tickers\": \"AAPL\", \"input_path\": \"/tmp/input\", \"output_path\": \"/tmp/output\"}}"
-
 
   uv run ruff check
   local result="$?"
-  if [ ! "$result" -eq "0" ] ; then err "[execution_setup] ruff linter check had issues"; fi
+  if [ ! "$result" -eq "0" ] ; then err "[lint_check_ruff] ruff linter check had issues"; fi
 
   cd "$_pwd"
 
-  local msg="[execution_setup|out] => ${result}"
+  local msg="[lint_check_ruff|out] => ${result}"
   [[ ! "$result" -eq "0" ]] && info "$msg" && exit 1
   info "$msg"
 }
