@@ -33,6 +33,8 @@ jobs:
           --callable run \
           --classparams "{\"configuration\": {\"tickers\": \"NVDA,ARM\"}}")
         echo "result=$result" >> $GITHUB_OUTPUT
+      env:
+        FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
     - name: 'pipeline task 2: apply sentiment analysis'
       id: apply_sentiment_analysis
       run: | 
