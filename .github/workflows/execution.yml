@@ -28,7 +28,7 @@ jobs:
     - name: 'pipeline task 1: get news'
       id: get_news
       run: | 
-        result=$(run --module tgedr.simplepipe.etl.news_etl \
+        result=$(uv run run --module tgedr.simplepipe.etl.news_etl \
           --classname NewsEtl \
           --callable run \
           --classparams "{\"configuration\": {\"tickers\": \"NVDA,ARM\"}}")
