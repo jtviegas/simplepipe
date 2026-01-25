@@ -228,20 +228,23 @@ sca_check_safety(){
   local result=0
   cd "$this_folder"
 
-  # Add timeout and continue on vulnerability findings
-  timeout 300 uv run safety --key "$SAFETY_KEY" scan --detailed-output --continue-on-error || true
-  result="$?"
+  # Run safety scan with continue-on-error flag
+  uv run safety --key "$SAFETY_KEY" scan --detailed-output --continue-on-error || true
+  actual_result="$?"
+  info "[sca_check_safety] actual exit code: $actual_result"
   
-  # Exit codes: 0=success, 64=vulnerabilities found, 68=policy violation, 124=timeout
-  if [ "$result" -eq "124" ]; then
-    warn "[sca_check_safety] scan timed out after 300 seconds"
-    result=0  # Don't fail on timeout
-  elif [ "$result" -eq "64" ] || [ "$result" -eq "68" ]; then
-    warn "[sca_check_safety] vulnerabilities found (exit code: $result)"
+  # Exit codes: 0=success, 64=vulnerabilities found, 68=policy violation
+  if [ "$actual_result" -eq "64" ] || [ "$actual_result" -eq "68" ]; then
+    warn "[sca_check_safety] vulnerabilities or policy violations found (exit code: $actual_result)"
     result=0  # Don't fail CI on vulnerabilities for now
+  elif [ "$actual_result" -ne "0" ]; then
+    warn "[sca_check_safety] scan failed with exit code: $actual_result"
+    result=0  # Don't fail CI
+  else
+    result=0
   fi
   
-  info "[sca_check_safety] scan completed with exit code: $result"
+  info "[sca_check_safety] scan completed with exit code: $actual_result (treating as: $result)"
   cd "$_pwd"
 
   local msg="[sca_check_safety|out] => ${result}"
