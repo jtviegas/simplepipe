@@ -1,6 +1,6 @@
 [project]
 name = "tgedr-simplepipe"
-version = "0.0.5"
+version = "0.0.6"
 description = "this is an example of a simple data pipeline"
 authors = [
     {name = "tiago",email = "jtviegas@gmail.com"}
@@ -14,6 +14,7 @@ dependencies = [
     "pyarrow>=23.0.0",
     "transformers>=4.57.6",
     "torch>=2.10.0",
+    "great-expectations~=0.18.8",
 ]
 [dependency-groups]
 dev = [
@@ -25,7 +26,6 @@ dev = [
     "pytest-cov~=4.1.0",
     "pytest-mock~=3.15.0",
     "ruff==0.9.10",
-    "great-expectations~=0.18.8",
 ]
 
 qa = [
