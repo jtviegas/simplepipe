@@ -36,7 +36,7 @@ class SentimentEtl(Etl):
 
     """
 
-    __MODEL_ID = "cross-encoder/ms-marco-TinyBERT-L-2-v2"
+    __MODEL_ID = "distilbert-base-uncased-finetuned-sst-2-english"
 
     def __init__(self, configuration: dict[str, Any] | None = None) -> None:  # pragma: no cover
         """Initialize the SentimentEtl instance.
