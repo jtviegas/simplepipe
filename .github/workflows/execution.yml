@@ -23,6 +23,8 @@ jobs:
       run: |
         uv venv .venv --python 3.12
         source .venv/bin/activate
+    - name: install library
+      run: uv pip install tgedr-simplepipe
     - name: 'pipeline task 1: get news'
       id: get_news
       run: | 
