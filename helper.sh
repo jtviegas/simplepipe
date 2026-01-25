@@ -275,6 +275,33 @@ lint_check_ruff(){
   info "$msg"
 }
 
+git_tag_and_push()
+{
+  info "[git_tag_and_push|in] ($1, ${2:0:7})"
+
+  [ -z "$1" ] && err "must provide parameter VERSION" && exit 1
+  local VERSION="$1"
+  [ -z "$2" ] && err "must provide parameter COMMIT_HASH" && exit 1
+  local COMMIT_HASH="$2"
+
+  git tag -a "$VERSION" "$COMMIT_HASH" -m "release $VERSION" && git push --tags
+  result="$?"
+  [ "$result" -ne "0" ] && err "[git_tag_and_push|out] could not tag and push" && exit 1
+
+  info "[git_tag_and_push|out] => ${result}"
+}
+
+get_latest_tag() {
+  info "[get_latest_tag|in]"
+  git fetch --tags > /dev/null 2>&1
+  latest_tag=$(git describe --tags --abbrev=0 2>/dev/null)
+  local result=0
+  if [ ! -z "$latest_tag" ]; then
+      result="$latest_tag"
+  fi
+  info "[get_latest_tag|out] => ${result}"
+}
+
 # <=== MAIN SECTION END  <===
 
 

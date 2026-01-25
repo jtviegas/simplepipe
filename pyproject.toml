@@ -1,6 +1,6 @@
 [project]
 name = "tgedr-simplepipe"
-version = "0.0.1"
+version = "0.0.2"
 description = "this is an example of a simple data pipeline"
 authors = [
     {name = "tiago",email = "jtviegas@gmail.com"}
