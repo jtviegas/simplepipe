@@ -54,7 +54,11 @@ graph TD
     ```
   - the final step in the pipeline run is to commit and push the updated data back to the repository
 
-  Further improvements to be made (regardless of simplistic approach):
+  The data
+
+  ![alt text](assets/data.png)
+
+  Further improvements to be made (regardless of simplistic approach)
   - storage: 
     - currently data is being appended and there will be duplicates if the pipeline is run in overlapping time windows
     - data contracts implementation
